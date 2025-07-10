@@ -139,26 +139,78 @@ future.thenAccept(result -> {
 
 ## Command Framework
 
-Register and handle commands easily.
+YooLib provides a flexible command registration and handling API.  
+You can define commands using annotations and easily register them in your plugin.
+
+### 1. Define a Command Class
+
+Annotate your command class with `@CommandInfo` and your handler methods with `@CommandExecutor`:
 
 ```java
-public class MyCommand extends Command {
-    @Override
-    public String getName() { return "mycmd"; }
-    @Override
-    public String getDescription() { return "My command"; }
-    @Override
-    public String getUsage() { return "/mycmd"; }
-    @Override
-    public String getPermission() { return "myplugin.use"; }
-    @Override
-    public void execute(CommandSender sender, String[] args) {
-        sender.sendMessage("Command executed!");
+import dev.yooproject.yoolib.commands.*;
+import org.bukkit.command.CommandSender;
+
+@CommandInfo(
+    name = "greet",
+    aliases = {"hello", "hi"},
+    permission = "myplugin.greet",
+    description = "Sends a greeting"
+)
+public class GreetCommand {
+    @CommandExecutor(args = {}, description = "Send a greeting")
+    public boolean onGreet(CommandSender sender, String[] args) {
+        sender.sendMessage("Hello from YooLib!");
+        return true;
+    }
+
+    @CommandExecutor(args = {"reload"}, description = "Reloads the plugin")
+    public boolean onReload(CommandSender sender, String[] args) {
+        // reload logic here
+        sender.sendMessage("Plugin reloaded!");
+        return true;
+    }
+}
+```
+
+- `@CommandInfo`: Placed on the class, sets the command name, aliases, permission, and description.
+- `@CommandExecutor`: Placed on methods, defines which arguments trigger this handler.
+
+### 2. Register the Command
+
+Register your command class in your plugin’s `onEnable`:
+
+```java
+@Override
+public void onEnable() {
+    new CommandRegister(this).registerCommand(GreetCommand.class);
+}
+```
+
+### 3. Command Arguments and Subcommands
+
+- Each method annotated with `@CommandExecutor` can specify an argument pattern (e.g., `args = {"reload"}`).
+- YooLib will match the command input to the correct handler method based on the arguments.
+
+### 4. Permissions
+
+- If a permission is set in `@CommandInfo` or `@CommandExecutor`, the command will only execute for senders with that permission.
+
+### 5. Example
+
+**Registering a simple command:**
+
+```java
+@CommandInfo(name = "ping", description = "Ping command")
+public class PingCommand {
+    @CommandExecutor
+    public boolean onPing(CommandSender sender, String[] args) {
+        sender.sendMessage("Pong!");
+        return true;
     }
 }
 
-// Register in onEnable
-CommandRegister.registerCommand(this, new MyCommand());
+// In onEnable:
+new CommandRegister(this).registerCommand(PingCommand.class);
 ```
 
 ---
